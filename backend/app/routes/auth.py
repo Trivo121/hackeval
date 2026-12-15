@@ -1,6 +1,6 @@
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from app.services.auth import get_current_user, sync_user_to_db, update_user_profile
+from app.services.auth import get_current_user, require_approved_user, sync_user_to_db, update_user_profile
 from app.schemas import UserResponse, UserUpdate
 from app.database import get_user_client
 from supabase import AsyncClient
@@ -24,7 +24,7 @@ async def sync_user_endpoint(
 @router.put("/auth/profile", response_model=UserResponse)
 async def update_profile_endpoint(
     updates: UserUpdate,
-    user = Depends(get_current_user),
+    user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """

@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 from dotenv import load_dotenv
 load_dotenv()
 
-PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://3.110.43.22:8000/v1")
+PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://localhost:8000/v1")
 VLLM_API_URL = f"{PROMETHEUS_URL}/chat/completions"
 VLLM_MODEL = os.getenv("VLLM_MODEL", "prometheus-eval/prometheus-7b-v2.0")
 

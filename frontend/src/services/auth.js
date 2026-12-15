@@ -14,12 +14,7 @@ export const signInWithGoogle = async () => {
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-            redirectTo: window.location.origin, // Redirect back to current page
-            queryParams: {
-                access_type: 'offline',
-                prompt: 'consent',
-            },
-            scopes: 'https://www.googleapis.com/auth/drive.readonly'
+            redirectTo: window.location.origin // Redirect back to current page
         }
     })
 

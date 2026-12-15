@@ -25,14 +25,13 @@ async def list_files_in_folder(folder_id: str):
     params = {
         "q": f"'{folder_id}' in parents and trashed = false and mimeType = 'application/pdf'",
         "fields": "files(id, name, mimeType, size)",
-        "pageSize": 1000,
-        "key": GOOGLE_API_KEY
+        "pageSize": 1000
     }
 
     async with httpx.AsyncClient() as client:
         try:
             print(f"Scanning Drive Folder: {folder_id}")
-            response = await client.get(url, params=params)
+            response = await client.get(url, params=params, headers={"X-Goog-Api-Key": GOOGLE_API_KEY})
 
             print(f"Drive API Status: {response.status_code}")
             if response.status_code != 200:
@@ -109,14 +108,13 @@ async def stream_pdf_bytes(file_id: str) -> BytesIO | None:
     # Drive API media download endpoint
     url = f"https://www.googleapis.com/drive/v3/files/{file_id}"
     params = {
-        "alt": "media",
-        "key": GOOGLE_API_KEY
+        "alt": "media"
     }
 
     try:
         async with httpx.AsyncClient(timeout=120.0) as client:
             print(f"[Fetch] Streaming PDF bytes for file_id={file_id}")
-            response = await client.get(url, params=params, follow_redirects=True)
+            response = await client.get(url, params=params, headers={"X-Goog-Api-Key": GOOGLE_API_KEY}, follow_redirects=True)
 
             if response.status_code != 200:
                 print(f"[Fetch] Drive media download failed: HTTP {response.status_code} — {response.text[:200]}")
@@ -146,15 +144,14 @@ def stream_pdf_bytes_sync(file_id: str) -> BytesIO | None:
 
     url = f"https://www.googleapis.com/drive/v3/files/{file_id}"
     params = {
-        "alt": "media",
-        "key": GOOGLE_API_KEY
+        "alt": "media"
     }
 
     try:
         import httpx as _httpx  # already a dependency
         with _httpx.Client(timeout=120.0, follow_redirects=True) as client:
             print(f"[Fetch/Sync] Downloading PDF bytes for file_id={file_id}")
-            response = client.get(url, params=params)
+            response = client.get(url, params=params, headers={"X-Goog-Api-Key": GOOGLE_API_KEY})
 
             if response.status_code != 200:
                 print(f"[Fetch/Sync] Drive download failed: HTTP {response.status_code} — {response.text[:200]}")

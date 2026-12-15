@@ -1,5 +1,5 @@
 
-from fastapi import HTTPException, status, Header
+from fastapi import HTTPException, status, Header, Depends
 from typing import Optional
 from app.database import admin_supabase_async
 from supabase import AsyncClient
@@ -23,6 +23,12 @@ async def get_current_user(authorization: str = Header(...)):
         
     except Exception as e:
         raise HTTPException(status_code=401, detail=str(e))
+
+async def require_approved_user(user = Depends(get_current_user)):
+    response = await admin_supabase_async.table("users").select("access_status").eq("user_id", user.id).execute()
+    if not response.data or response.data[0].get("access_status") != "approved":
+        raise HTTPException(status_code=403, detail="User account is pending approval")
+    return user
 
 async def sync_user_to_db(user, db_client: AsyncClient):
     """

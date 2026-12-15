@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Header, BackgroundTasks, HTTPException
-from app.services.auth import get_current_user
+from app.services.auth import require_approved_user
 from app.services.projects import create_project_in_db
 from app.services.google_drive import list_files_in_folder, scan_and_store_submissions
 from app.celery_app import celery_app
@@ -14,7 +14,7 @@ router = APIRouter()
 
 @router.get("/projects")
 async def get_projects(
-    current_user = Depends(get_current_user), 
+    current_user = Depends(require_approved_user), 
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """Fetch all projects owned by the current user using the secure user client."""
@@ -28,7 +28,7 @@ async def get_projects(
 @router.get("/projects/{project_id}/details")
 async def get_project_details(
     project_id: str, 
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """Return project + all submissions + slide counts securely."""
@@ -68,7 +68,7 @@ async def get_project_details(
 @router.post("/projects/create", response_model=ProjectResponse)
 async def create_project(
     project: ProjectCreateRequest, 
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """
@@ -77,13 +77,13 @@ async def create_project(
     return await create_project_in_db(current_user, project, db_client)
 
 @router.get("/projects/scan-drive/{folder_id}")
-async def scan_folder(folder_id: str, current_user = Depends(get_current_user)):
+async def scan_folder(folder_id: str, current_user = Depends(require_approved_user)):
     pdfs = await list_files_in_folder(folder_id)
     return {"total_files": len(pdfs), "files": pdfs}
 
 
 @router.post("/projects/parse-rubric")
-async def parse_rubric(req: ParseRubricRequest, current_user = Depends(get_current_user)):
+async def parse_rubric(req: ParseRubricRequest, current_user = Depends(require_approved_user)):
     """
     Parses a raw text rubric into JSON scoring criteria using Groq's Llama 3.1 8B Instant.
     """
@@ -137,7 +137,7 @@ Rubric text:
 @router.post("/projects/{project_id}/start-scan")
 async def start_scan(
     project_id: str, 
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """
@@ -175,7 +175,7 @@ async def start_scan(
 @router.post("/projects/{project_id}/start-processing", response_model=ProcessingStartResponse)
 async def start_processing(
     project_id: str,
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """
@@ -253,7 +253,7 @@ async def start_processing(
 @router.post("/projects/{project_id}/reset-submissions")
 async def reset_submissions(
     project_id: str, 
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """
@@ -328,7 +328,7 @@ async def reset_submissions(
 @router.get("/submissions/{submission_id}/slides")
 async def get_submission_slides(
     submission_id: str, 
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """Return all extracted slide data for a submission, after verifying project ownership (IDOR Fix)."""
@@ -368,7 +368,7 @@ async def get_submission_slides(
 @router.get("/projects/{project_id}/embedding-progress")
 async def get_embedding_progress(
     project_id: str, 
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """Return real-time metrics securely on embedding and categorization progress."""
@@ -425,7 +425,7 @@ async def get_embedding_progress(
 @router.post("/projects/{project_id}/recover-stuck")
 async def recover_stuck(
     project_id: str, 
-    current_user = Depends(get_current_user),
+    current_user = Depends(require_approved_user),
     db_client: AsyncClient = Depends(get_user_client)
 ):
     """Re-queue any submission stuck in 'processing' securely."""

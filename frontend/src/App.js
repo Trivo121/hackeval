@@ -33,7 +33,7 @@ function App() {
                         }
                     } catch (e) {
                         console.error("Background sync failed:", e);
-                        setCurrentPage('home'); // fallback
+                        setCurrentPage('pending'); // fallback
                     }
                 }
             } catch (e) {
@@ -60,7 +60,7 @@ function App() {
                     }
                 } catch (e) {
                     console.error("Sync failed:", e);
-                    setCurrentPage('home'); // fallback
+                    setCurrentPage('pending'); // fallback
                 }
             } else if (event === 'SIGNED_OUT') {
                 setUser(null);
